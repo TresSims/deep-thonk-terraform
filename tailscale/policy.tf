@@ -2,6 +2,7 @@ resource "tailscale_acl" "as_json" {
   acl = <<EOF
     {
       "tagOwners" : {
+        "tag:k8s-admin": ["autogroup:admin"],
         "tag:k8s-operator" : ["autogroup:admin"],
         "tag:k8s" : ["tag:k8s-operator"],
       },
@@ -19,7 +20,7 @@ resource "tailscale_acl" "as_json" {
         // Allow everything on the tailnet to talk to the API Server Proxy. This should
         // be used on personal and test tailnets only.
         {
-          "src" : ["*"],
+          "src" : ["tag:k8s-admin"],
           "dst" : ["tag:k8s-operator"],
           "ip" : ["tcp:443"],
         },
