@@ -28,7 +28,7 @@ terraform {
 }
 
 provider "vault" {
-  address = "https://vault.k8s.deep-thonk.com"
+  address = "https://openbao.k8s.deep-thonk.com"
 }
 
 provider "kubernetes" {

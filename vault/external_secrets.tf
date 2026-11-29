@@ -1,5 +1,5 @@
 locals {
-  namespaces = toset(["o11y", "media-server", "technitium", "tailscale"])
+  namespaces = toset(["o11y", "technitium", "tailscale", "trident"])
 }
 
 resource "vault_policy" "external_secrets" {
