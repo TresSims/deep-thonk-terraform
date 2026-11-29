@@ -40,7 +40,7 @@ resource "kubernetes_secret_v1" "approle_creds" {
   }
 
   data = {
-    vault-role-id     = vault_approle_auth_backend_role.external_secrets[each.key].role_id
-    vault-role-secret = vault_approle_auth_backend_role_secret_id.external_secrets_secret[each.key].secret_id
+    openbao-role-id     = vault_approle_auth_backend_role.external_secrets[each.key].role_id
+    openbao-role-secret = vault_approle_auth_backend_role_secret_id.external_secrets_secret[each.key].secret_id
   }
 }
