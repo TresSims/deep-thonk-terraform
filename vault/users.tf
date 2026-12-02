@@ -28,7 +28,8 @@ resource "vault_userpass_auth_backend_user" "humans" {
 resource "vault_identity_entity" "humans" {
   for_each = local.users
 
-  name = each.key
+  name     = each.key
+  policies = [vault_policy.human_password_self_service.name]
 
   metadata = {
     email = var.human_user_emails[each.key]
