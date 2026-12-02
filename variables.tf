@@ -24,7 +24,7 @@ variable "initial_password" {
 }
 
 variable "oidc_redirect_uris" {
-  description = "Redirect URIs allowed for the deep-thonk-oidc OIDC client"
+  description = "Redirect URIs allowed for the OpenBao public OIDC client"
   type        = list(string)
 
   default = [

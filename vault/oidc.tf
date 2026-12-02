@@ -1,4 +1,4 @@
-# Key used to sign ID tokens for the deep-thonk-oidc client.
+# Key used to sign ID tokens for the public OIDC client.
 resource "vault_identity_oidc_key" "deep_thonk" {
   name             = "deep-thonk-oidc"
   algorithm        = "RS256"
@@ -6,10 +6,12 @@ resource "vault_identity_oidc_key" "deep_thonk" {
   verification_ttl = 86400
 }
 
+# OpenBao requires PKCE for public clients. The name change replaces the
+# existing confidential client because OpenBao does not allow in-place type changes.
 resource "vault_identity_oidc_client" "deep_thonk" {
-  name        = "deep-thonk-oidc"
+  name        = "deep-thonk-oidc-public"
   key         = vault_identity_oidc_key.deep_thonk.name
-  client_type = "confidential"
+  client_type = "public"
 
   redirect_uris = var.oidc_redirect_uris
   assignments   = [vault_identity_oidc_assignment.humans.name]
@@ -76,12 +78,6 @@ output "oidc_issuer" {
 }
 
 output "oidc_client_id" {
-  description = "Client ID for the deep-thonk-oidc client"
+  description = "Client ID for the OpenBao public OIDC client"
   value       = vault_identity_oidc_client.deep_thonk.client_id
-}
-
-output "oidc_client_secret" {
-  description = "Client secret for the deep-thonk-oidc client"
-  value       = vault_identity_oidc_client.deep_thonk.client_secret
-  sensitive   = true
 }
