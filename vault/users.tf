@@ -29,6 +29,10 @@ resource "vault_identity_entity" "humans" {
   for_each = local.users
 
   name = each.key
+
+  metadata = {
+    email = var.human_user_emails[each.key]
+  }
 }
 
 resource "vault_identity_entity_alias" "humans" {

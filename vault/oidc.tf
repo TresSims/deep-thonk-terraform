@@ -60,6 +60,17 @@ resource "vault_identity_oidc_scope" "profile" {
 EOT
 }
 
+resource "vault_identity_oidc_scope" "email" {
+  name        = "email"
+  description = "Email address from OpenBao identity metadata"
+
+  template = <<EOT
+{
+  "email": {{identity.entity.metadata.email}}
+}
+EOT
+}
+
 resource "vault_identity_oidc_provider" "deep_thonk" {
   name          = "deep-thonk-oidc"
   issuer_host   = "openbao.k8s.deep-thonk.com"
@@ -67,6 +78,7 @@ resource "vault_identity_oidc_provider" "deep_thonk" {
 
   allowed_client_ids = [vault_identity_oidc_client.deep_thonk.client_id]
   scopes_supported = [
+    vault_identity_oidc_scope.email.name,
     vault_identity_oidc_scope.groups.name,
     vault_identity_oidc_scope.profile.name,
   ]

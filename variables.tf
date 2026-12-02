@@ -23,6 +23,12 @@ variable "initial_password" {
   sensitive   = true
 }
 
+variable "human_user_emails" {
+  description = "Email addresses for OpenBao human users, keyed by username"
+  type        = map(string)
+  nullable    = false
+}
+
 variable "oidc_redirect_uris" {
   description = "Redirect URIs allowed for the OpenBao public OIDC client"
   type        = list(string)

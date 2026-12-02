@@ -2,6 +2,7 @@ module "vault" {
   source = "./vault"
 
   initial_password   = var.initial_password
+  human_user_emails  = var.human_user_emails
   oidc_redirect_uris = var.oidc_redirect_uris
 }
 
