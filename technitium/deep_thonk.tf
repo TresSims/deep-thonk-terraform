@@ -39,3 +39,11 @@ resource "technitium_record" "star_k8s_deep_thonk" {
   value = "k8s.deep-thonk.com"
   ttl   = 300
 }
+
+resource "technitium_record" "forgejo_deep_thonk" {
+  zone = technitium_zone.deep_thonk.name
+  name = "forgejo.deep-thonk.com"
+  type = "A"
+  value = "192.168.1.10"
+  ttl = 300
+}
