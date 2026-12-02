@@ -16,3 +16,9 @@ variable "tailscale_api_token" {
   ephemeral   = true
   type        = string
 }
+
+variable "initial_password" {
+  description = "new user initial password"
+  type        = string
+  sensitive   = true
+}
