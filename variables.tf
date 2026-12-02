@@ -22,3 +22,18 @@ variable "initial_password" {
   type        = string
   sensitive   = true
 }
+
+variable "oidc_redirect_uris" {
+  description = "Redirect URIs allowed for the deep-thonk-oidc OIDC client"
+  type        = list(string)
+
+  default = [
+    # kubelogin / kubectl oidc-login (port is ignored for loopback URIs)
+    "http://localhost/callback",
+    "http://127.0.0.1/callback",
+
+    # Homelab services
+    "https://forgejo.deep-thonk.com/user/oauth2/deep-thonk-oidc/callback",
+    "https://grafana.deep-thonk.com/login/generic_oauth",
+  ]
+}

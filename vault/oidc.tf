@@ -1,0 +1,87 @@
+# Key used to sign ID tokens for the deep-thonk-oidc client.
+resource "vault_identity_oidc_key" "deep_thonk" {
+  name             = "deep-thonk-oidc"
+  algorithm        = "RS256"
+  rotation_period  = 86400
+  verification_ttl = 86400
+}
+
+resource "vault_identity_oidc_client" "deep_thonk" {
+  name        = "deep-thonk-oidc"
+  key         = vault_identity_oidc_key.deep_thonk.name
+  client_type = "confidential"
+
+  redirect_uris = var.oidc_redirect_uris
+  assignments   = [vault_identity_oidc_assignment.humans.name]
+
+  id_token_ttl     = 3600
+  access_token_ttl = 3600
+}
+
+# The key is created before the client, so the allowed client ID is added
+# separately instead of on the key itself (which would create a cycle).
+resource "vault_identity_oidc_key_allowed_client_id" "deep_thonk" {
+  key_name          = vault_identity_oidc_key.deep_thonk.name
+  allowed_client_id = vault_identity_oidc_client.deep_thonk.client_id
+}
+
+# Allow every userpass user managed in users.tf to authenticate through this
+# client. Entity IDs are stable because the entities are created in users.tf.
+resource "vault_identity_oidc_assignment" "humans" {
+  name       = "deep-thonk-users"
+  entity_ids = [for entity in vault_identity_entity.humans : entity.id]
+}
+
+# Exposes the users' identity group memberships as the standard `groups` claim
+# when a relying party requests the `groups` scope.
+resource "vault_identity_oidc_scope" "groups" {
+  name        = "groups"
+  description = "OpenBao identity group memberships"
+
+  template = <<EOT
+{
+  "groups": {{identity.entity.groups.names}}
+}
+EOT
+}
+
+# Adds a human-readable username for relying parties such as the Kubernetes
+# API server, which is more useful than the entity ID in the `sub` claim.
+resource "vault_identity_oidc_scope" "profile" {
+  name        = "profile"
+  description = "Basic user profile claims"
+
+  template = <<EOT
+{
+  "preferred_username": {{identity.entity.aliases.${vault_auth_backend.userpass.accessor}.name}}
+}
+EOT
+}
+
+resource "vault_identity_oidc_provider" "deep_thonk" {
+  name          = "deep-thonk-oidc"
+  issuer_host   = "openbao.k8s.deep-thonk.com"
+  https_enabled = true
+
+  allowed_client_ids = [vault_identity_oidc_client.deep_thonk.client_id]
+  scopes_supported = [
+    vault_identity_oidc_scope.groups.name,
+    vault_identity_oidc_scope.profile.name,
+  ]
+}
+
+output "oidc_issuer" {
+  description = "Issuer URL to configure on OIDC relying parties"
+  value       = vault_identity_oidc_provider.deep_thonk.issuer
+}
+
+output "oidc_client_id" {
+  description = "Client ID for the deep-thonk-oidc client"
+  value       = vault_identity_oidc_client.deep_thonk.client_id
+}
+
+output "oidc_client_secret" {
+  description = "Client secret for the deep-thonk-oidc client"
+  value       = vault_identity_oidc_client.deep_thonk.client_secret
+  sensitive   = true
+}
