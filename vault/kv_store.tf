@@ -11,6 +11,36 @@ resource "vault_kv_secret_backend_v2" "chezmoi" {
   cas_required = false
 }
 
+resource "vault_policy" "chezmoi_human" {
+  name   = "chezmoi_human"
+  policy = <<EOT
+# Allow users to discover the organization and secrets beneath their own path.
+path "chezmoi/metadata" {
+  capabilities = ["list"]
+}
+
+path "chezmoi/metadata/{{identity.entity.metadata.organization}}" {
+  capabilities = ["list"]
+}
+
+path "chezmoi/metadata/{{identity.entity.metadata.organization}}/{{identity.entity.name}}" {
+  capabilities = ["list"]
+}
+
+path "chezmoi/metadata/{{identity.entity.metadata.organization}}/{{identity.entity.name}}/*" {
+  capabilities = ["create", "read", "update", "delete", "list"]
+}
+
+path "chezmoi/data/{{identity.entity.metadata.organization}}/{{identity.entity.name}}" {
+  capabilities = ["create", "read", "update", "delete"]
+}
+
+path "chezmoi/data/{{identity.entity.metadata.organization}}/{{identity.entity.name}}/*" {
+  capabilities = ["create", "read", "update", "delete"]
+}
+EOT
+}
+
 resource "vault_mount" "terraform" {
   path        = "terraform"
   type        = "kv"

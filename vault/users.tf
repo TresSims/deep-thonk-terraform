@@ -3,10 +3,12 @@ locals {
   # applications can use them for authorization.
   users = {
     tres = {
-      groups = ["admins", "users"]
+      groups       = ["admins", "users"]
+      organization = "sims.family"
     }
     nicole = {
-      groups = ["users"]
+      groups       = ["users"]
+      organization = "sims.family"
     }
   }
 
@@ -28,11 +30,15 @@ resource "vault_userpass_auth_backend_user" "humans" {
 resource "vault_identity_entity" "humans" {
   for_each = local.users
 
-  name     = each.key
-  policies = [vault_policy.human_password_self_service.name]
+  name = each.key
+  policies = [
+    vault_policy.human_password_self_service.name,
+    vault_policy.chezmoi_human.name,
+  ]
 
   metadata = {
-    email = var.human_user_emails[each.key]
+    email        = var.human_user_emails[each.key]
+    organization = each.value.organization
   }
 }
 
