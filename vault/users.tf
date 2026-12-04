@@ -50,6 +50,9 @@ resource "vault_identity_group" "user_groups" {
   name = each.key
   type = "internal"
 
+  # Policies are attached in policy.tf via vault_identity_group_policies.
+  external_policies = true
+
   member_entity_ids = [
     for username, user in local.users :
     vault_identity_entity.humans[username].id
