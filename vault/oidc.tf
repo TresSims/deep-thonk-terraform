@@ -1,4 +1,4 @@
-# Key used to sign ID tokens for the public OIDC client.
+# Key used to sign ID tokens for the OIDC clients.
 resource "vault_identity_oidc_key" "deep_thonk" {
   name             = "deep-thonk-oidc"
   algorithm        = "RS256"
@@ -20,11 +20,30 @@ resource "vault_identity_oidc_client" "deep_thonk" {
   access_token_ttl = 3600
 }
 
-# The key is created before the client, so the allowed client ID is added
+# Wekan does not implement PKCE, so it needs a confidential client. OpenBao
+# only requires PKCE for public clients.
+resource "vault_identity_oidc_client" "private" {
+  name        = "deep-thonk-oidc-private"
+  key         = vault_identity_oidc_key.deep_thonk.name
+  client_type = "confidential"
+
+  redirect_uris = var.oidc_private_redirect_uris
+  assignments   = [vault_identity_oidc_assignment.humans.name]
+
+  id_token_ttl     = 3600
+  access_token_ttl = 3600
+}
+
+# The key is created before the clients, so the allowed client IDs are added
 # separately instead of on the key itself (which would create a cycle).
 resource "vault_identity_oidc_key_allowed_client_id" "deep_thonk" {
   key_name          = vault_identity_oidc_key.deep_thonk.name
   allowed_client_id = vault_identity_oidc_client.deep_thonk.client_id
+}
+
+resource "vault_identity_oidc_key_allowed_client_id" "private" {
+  key_name          = vault_identity_oidc_key.deep_thonk.name
+  allowed_client_id = vault_identity_oidc_client.private.client_id
 }
 
 # Allow every userpass user managed in users.tf to authenticate through this
@@ -76,7 +95,10 @@ resource "vault_identity_oidc_provider" "deep_thonk" {
   issuer_host   = "openbao.k8s.deep-thonk.com"
   https_enabled = true
 
-  allowed_client_ids = [vault_identity_oidc_client.deep_thonk.client_id]
+  allowed_client_ids = [
+    vault_identity_oidc_client.deep_thonk.client_id,
+    vault_identity_oidc_client.private.client_id,
+  ]
   scopes_supported = [
     vault_identity_oidc_scope.email.name,
     vault_identity_oidc_scope.groups.name,
@@ -92,4 +114,18 @@ output "oidc_issuer" {
 output "oidc_client_id" {
   description = "Client ID for the OpenBao public OIDC client"
   value       = vault_identity_oidc_client.deep_thonk.client_id
+}
+
+# Shared OIDC credentials for relying parties that cannot use the public PKCE
+# client. External Secrets consumers read these from kubernetes/data/shared/oidc.
+resource "vault_kv_secret_v2" "shared_oidc" {
+  mount = vault_mount.kubernetes.path
+  name  = "shared/oidc"
+
+  data_json = jsonencode({
+    client_id     = vault_identity_oidc_client.private.client_id
+    client_secret = vault_identity_oidc_client.private.client_secret
+  })
+
+  depends_on = [vault_kv_secret_backend_v2.kubernetes]
 }

@@ -43,3 +43,13 @@ variable "oidc_redirect_uris" {
     "https://grafana.deep-thonk.com/login/generic_oauth",
   ]
 }
+
+variable "oidc_private_redirect_uris" {
+  description = "Redirect URIs allowed for the OpenBao private OIDC client"
+  type        = list(string)
+
+  default = [
+    # Wekan does not implement PKCE, so it uses the confidential client.
+    "https://wekan.k8s.deep-thonk.com/_oauth/oidc",
+  ]
+}

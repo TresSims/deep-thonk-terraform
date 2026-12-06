@@ -26,3 +26,8 @@ variable "oidc_redirect_uris" {
   description = "Redirect URIs allowed for the OpenBao public OIDC client"
   type        = list(string)
 }
+
+variable "oidc_private_redirect_uris" {
+  description = "Redirect URIs allowed for the OpenBao private OIDC client"
+  type        = list(string)
+}

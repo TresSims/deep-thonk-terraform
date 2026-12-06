@@ -16,12 +16,33 @@ path "kubernetes/metadata/${each.key}/+" {
 EOT
 }
 
+# Credentials under shared/ are available to every External Secrets consumer,
+# so a single shared client can be reused by multiple applications.
+resource "vault_policy" "external_secrets_shared" {
+  name = "external_secrets_shared"
+
+  policy = <<EOT
+path "kubernetes/data/shared/+" {
+  capabilities = [ "read" ]
+}
+path "kubernetes/metadata/shared" {
+  capabilities = [ "list" ]
+}
+path "kubernetes/metadata/shared/+" {
+  capabilities = [ "read", "list" ]
+}
+EOT
+}
+
 resource "vault_approle_auth_backend_role" "external_secrets" {
   for_each = local.namespaces
 
-  backend        = vault_auth_backend.approle.path
-  role_name      = vault_policy.external_secrets[each.key].name
-  token_policies = ["external_secrets_${each.key}"]
+  backend   = vault_auth_backend.approle.path
+  role_name = vault_policy.external_secrets[each.key].name
+  token_policies = [
+    vault_policy.external_secrets[each.key].name,
+    vault_policy.external_secrets_shared.name,
+  ]
 }
 
 resource "vault_approle_auth_backend_role_secret_id" "external_secrets_secret" {
