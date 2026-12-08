@@ -40,7 +40,7 @@ variable "oidc_redirect_uris" {
 
     # Homelab services
     "https://forgejo.deep-thonk.com/user/oauth2/deep-thonk-oidc/callback",
-    "https://grafana.deep-thonk.com/login/generic_oauth",
+    "https://grafana.k8s.deep-thonk.com/login/generic_oauth",
   ]
 }
 
