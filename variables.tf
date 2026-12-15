@@ -51,5 +51,6 @@ variable "oidc_private_redirect_uris" {
   default = [
     # Wekan does not implement PKCE, so it uses the confidential client.
     "https://wekan.k8s.deep-thonk.com/_oauth/oidc",
+    "https://taiga.k8s.deep-thonk.com/api/oidc/callback/"
   ]
 }

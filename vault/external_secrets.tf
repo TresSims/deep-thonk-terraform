@@ -1,5 +1,5 @@
 locals {
-  namespaces = toset(["o11y", "technitium", "tailscale", "trident", "forgejo", "openproject", "mcp-system"])
+  namespaces = toset(["o11y", "technitium", "tailscale", "trident", "forgejo", "taiga", "mcp-system"])
 }
 
 resource "vault_policy" "external_secrets" {
